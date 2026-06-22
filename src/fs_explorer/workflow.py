@@ -22,6 +22,7 @@ from pydantic import BaseModel
 from typing import Annotated, cast, Any
 
 from .agent import FsExplorerAgent
+from .locale import use_chinese
 from .models import GoDeeperAction, ToolCallAction, StopAction, AskHumanAction, Action
 from .fs import describe_dir_content
 
@@ -169,7 +170,7 @@ async def _process_agent_action(
     result = await agent.take_action()
 
     if result is None:
-        return ExplorationEndEvent(error="Could not produce action to take")
+        return ExplorationEndEvent(error="无法生成下一步操作" if use_chinese() else "Could not produce action to take")
 
     action, action_type = result
 
@@ -203,7 +204,8 @@ class FsExplorerWorkflow(Workflow):
         """Initialize exploration with the user's task."""
         root_directory = os.path.abspath(ev.folder)
         if not os.path.exists(root_directory) or not os.path.isdir(root_directory):
-            return ExplorationEndEvent(error=f"No such directory: {root_directory}")
+            msg = f"目录不存在：{root_directory}" if use_chinese() else f"No such directory: {root_directory}"
+            return ExplorationEndEvent(error=msg)
 
         async with ctx.store.edit_state() as state:
             state.initial_task = ev.task

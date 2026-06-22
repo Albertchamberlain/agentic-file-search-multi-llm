@@ -43,6 +43,8 @@ uv pip install .
 pip install .
 ```
 
+See [README.zh-CN.md](README.zh-CN.md) for Simplified Chinese documentation.
+
 ## Configuration
 
 Create a `.env` file in the project root (see `.env.example`):

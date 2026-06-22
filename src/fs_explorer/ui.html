@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>fs-explorer</title>
+    <title>智能文档探索</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
@@ -934,51 +934,51 @@
         <!-- Masthead -->
         <header class="masthead">
             <div class="title-block">
-                <h1 class="site-title">fs-explorer</h1>
+                <h1 class="site-title">智能文档探索</h1>
                 <span class="version">v0.1.0</span>
             </div>
             <div class="status-indicator">
                 <div class="status-dot" id="statusDot"></div>
-                <span id="statusText">Ready</span>
+                <span id="statusText">就绪</span>
             </div>
         </header>
 
         <!-- Folder Selector -->
         <section class="folder-section">
-            <div class="query-label">Target Folder</div>
+            <div class="query-label">目标文件夹</div>
             <div class="folder-row">
                 <div class="folder-display" id="folderDisplay">
                     <span class="folder-path" id="currentPath">.</span>
                     <span class="index-badge" id="indexBadge" onclick="openIndexingModal()" style="display:none;">
                         <span class="badge-dot" id="badgeDot"></span>
-                        <span id="badgeText">Not Indexed</span>
+                        <span id="badgeText">未索引</span>
                     </span>
-                    <button class="folder-btn" onclick="openFolderPicker()">Browse</button>
+                    <button class="folder-btn" onclick="openFolderPicker()">浏览</button>
                 </div>
             </div>
         </section>
 
         <!-- Query -->
         <section class="query-section">
-            <div class="query-label">Query</div>
+            <div class="query-label">提问</div>
             <div class="query-row">
                 <input
                     type="text"
                     class="query-input"
                     id="queryInput"
-                    placeholder="What would you like to know about your documents?"
+                    placeholder="你想从文档中了解什么？"
                     autocomplete="off"
                 >
                 <button class="query-btn" id="queryBtn" onclick="startExploration()">
-                    Execute
+                    开始探索
                 </button>
             </div>
             <div class="search-mode-section" id="searchModeSection">
-                <div class="search-mode-label">Retrieval</div>
+                <div class="search-mode-label">检索模式</div>
                 <div class="search-mode-options">
-                    <label><input type="checkbox" value="agentic" checked disabled><span>Agentic</span></label>
-                    <label class="disabled" id="smSemantic"><input type="checkbox" id="cbSemantic" value="semantic" disabled><span>Semantic</span></label>
-                    <label class="disabled" id="smMetadata"><input type="checkbox" id="cbMetadata" value="metadata" disabled><span>Metadata</span></label>
+                    <label><input type="checkbox" value="agentic" checked disabled><span>智能体</span></label>
+                    <label class="disabled" id="smSemantic"><input type="checkbox" id="cbSemantic" value="semantic" disabled><span>语义</span></label>
+                    <label class="disabled" id="smMetadata"><input type="checkbox" id="cbMetadata" value="metadata" disabled><span>元数据</span></label>
                 </div>
             </div>
         </section>
@@ -993,14 +993,14 @@
             <!-- Steps -->
             <section class="section">
                 <div class="section-header">
-                    <span class="section-title">Execution Log</span>
+                    <span class="section-title">执行日志</span>
                     <span class="section-meta" id="stepCount">—</span>
                 </div>
                 <div class="scrollable">
                     <div class="steps-list" id="stepsList">
                         <div class="empty-state">
-                            <div class="prompt">Awaiting query...</div>
-                            <div class="hint">Enter a question to begin document exploration</div>
+                            <div class="prompt">等待提问...</div>
+                            <div class="hint">输入问题后开始探索文档</div>
                         </div>
                     </div>
                 </div>
@@ -1009,12 +1009,12 @@
             <!-- Result -->
             <section class="section">
                 <div class="section-header">
-                    <span class="section-title">Response</span>
+                    <span class="section-title">回答</span>
                 </div>
                 <div class="result-content scrollable" id="resultContent">
                     <div class="empty-state">
-                        <div class="prompt">No results yet</div>
-                        <div class="hint">Results with citations will appear here</div>
+                        <div class="prompt">暂无结果</div>
+                        <div class="hint">带引用的回答将显示在这里</div>
                     </div>
                 </div>
             </section>
@@ -1024,60 +1024,60 @@
         <div class="stats-bar" id="statsBar" style="display: none;">
             <div class="stat">
                 <div class="stat-value" id="statSteps">0</div>
-                <div class="stat-label">Steps</div>
+                <div class="stat-label">步骤</div>
             </div>
             <div class="stat">
                 <div class="stat-value" id="statScanned">0</div>
-                <div class="stat-label">Scanned</div>
+                <div class="stat-label">已扫描</div>
             </div>
             <div class="stat">
                 <div class="stat-value" id="statParsed">0</div>
-                <div class="stat-label">Parsed</div>
+                <div class="stat-label">已解析</div>
             </div>
             <div class="stat">
                 <div class="stat-value" id="statCalls">0</div>
-                <div class="stat-label">API Calls</div>
+                <div class="stat-label">API 调用</div>
             </div>
             <div class="stat">
                 <div class="stat-value" id="statTokens">0</div>
-                <div class="stat-label">Tokens</div>
+                <div class="stat-label">Token</div>
             </div>
             <div class="stat">
                 <div class="stat-value" id="statCost">$0</div>
-                <div class="stat-label">Est. Cost</div>
+                <div class="stat-label">预估费用</div>
             </div>
         </div>
 
         <!-- Footer -->
         <footer class="footer">
-            Powered by configurable LLM providers · Documents parsed with Docling
+            可配置大模型 · 文档解析由 Docling 提供
         </footer>
     </div>
 
     <!-- Human Modal -->
     <div class="modal-overlay" id="humanModal">
         <div class="modal">
-            <div class="modal-title">Input Required</div>
+            <div class="modal-title">需要你的输入</div>
             <div class="modal-question" id="modalQuestion"></div>
-            <textarea class="modal-input" id="modalInput" placeholder="Your response..."></textarea>
-            <button class="modal-btn" onclick="submitHumanResponse()">Submit</button>
+            <textarea class="modal-input" id="modalInput" placeholder="请输入你的回答..."></textarea>
+            <button class="modal-btn" onclick="submitHumanResponse()">提交</button>
         </div>
     </div>
 
     <!-- Folder Picker Modal -->
     <div class="modal-overlay" id="folderModal">
         <div class="modal folder-modal">
-            <div class="modal-title">Select Folder</div>
+            <div class="modal-title">选择文件夹</div>
             <div class="folder-nav">
-                <button class="folder-nav-btn" id="folderUpBtn" onclick="navigateUp()">↑ Parent</button>
+                <button class="folder-nav-btn" id="folderUpBtn" onclick="navigateUp()">↑ 上级</button>
                 <span class="folder-current" id="folderModalPath">.</span>
             </div>
             <div class="folder-list scrollable" id="folderList">
-                <div class="loading-text">Loading...</div>
+                <div class="loading-text">加载中...</div>
             </div>
             <div class="folder-actions">
-                <button class="modal-btn secondary" onclick="closeFolderPicker()">Cancel</button>
-                <button class="modal-btn" onclick="selectCurrentFolder()">Select This Folder</button>
+                <button class="modal-btn secondary" onclick="closeFolderPicker()">取消</button>
+                <button class="modal-btn" onclick="selectCurrentFolder()">选择此文件夹</button>
             </div>
         </div>
     </div>
@@ -1153,10 +1153,10 @@
 
             if (indexStatus && indexStatus.indexed) {
                 dot.className = 'badge-dot indexed';
-                text.textContent = `Indexed (${indexStatus.document_count} docs)`;
+                text.textContent = `已索引 (${indexStatus.document_count} 篇)`;
             } else {
                 dot.className = 'badge-dot';
-                text.textContent = 'Not Indexed';
+                text.textContent = '未索引';
             }
         }
 
@@ -1196,33 +1196,33 @@
         function showIndexingConfigView() {
             const isIndexed = indexStatus && indexStatus.indexed;
             const statusLine = isIndexed
-                ? `Currently indexed: <strong>${indexStatus.document_count}</strong> documents` +
-                  (indexStatus.schema_name ? ` &middot; Schema: ${esc(indexStatus.schema_name)}` : '')
-                : 'No index found for this folder.';
+                ? `当前已索引：<strong>${indexStatus.document_count}</strong> 篇文档` +
+                  (indexStatus.schema_name ? ` · Schema：${esc(indexStatus.schema_name)}` : '')
+                : '此文件夹尚未建立索引。';
 
             indexingModalContent.innerHTML = `
-                <div class="modal-title">${isIndexed ? 'Re-index Folder' : 'Index Folder'}</div>
+                <div class="modal-title">${isIndexed ? '重新索引' : '建立索引'}</div>
                 <div style="font-size:12px;color:var(--ink-light);margin-bottom:20px;">${statusLine}</div>
 
                 <div class="modal-section">
-                    <div class="profile-label">Schema Source</div>
+                    <div class="profile-label">Schema 来源</div>
                     <div class="radio-group">
-                        <label><input type="radio" name="modalSchemaSource" value="auto" checked> Auto-discover</label>
-                        <label><input type="radio" name="modalSchemaSource" value="custom"> Custom JSON</label>
+                        <label><input type="radio" name="modalSchemaSource" value="auto" checked> 自动发现</label>
+                        <label><input type="radio" name="modalSchemaSource" value="custom"> 自定义 JSON</label>
                     </div>
                     <div id="modalSchemaArea">
-                        <button class="panel-btn" onclick="generateSchemaForModal()" id="modalGenBtn">Generate Schema</button>
+                        <button class="panel-btn" onclick="generateSchemaForModal()" id="modalGenBtn">生成 Schema</button>
                     </div>
                 </div>
 
                 <div class="embed-toggle-row">
                     <input type="checkbox" id="modalEmbedToggle">
-                    <span>Generate embeddings</span>
+                    <span>生成向量嵌入</span>
                 </div>
 
                 <div class="modal-actions">
-                    <button class="modal-btn secondary" onclick="closeIndexingModal()">Cancel</button>
-                    <button class="modal-btn" onclick="startIndexingFromModal()" id="modalStartBtn">Start Indexing</button>
+                    <button class="modal-btn secondary" onclick="closeIndexingModal()">取消</button>
+                    <button class="modal-btn" onclick="startIndexingFromModal()" id="modalStartBtn">开始索引</button>
                 </div>
             `;
 
@@ -1252,7 +1252,7 @@
 
         async function generateSchemaForModal() {
             const area = document.getElementById('modalSchemaArea');
-            area.innerHTML = '<span class="panel-spinner"></span> Discovering schema...';
+            area.innerHTML = '<span class="panel-spinner"></span> 正在发现 Schema...';
 
             try {
                 const res = await fetch('/api/index/auto-profile', {
@@ -1262,21 +1262,21 @@
                 });
                 const data = await res.json();
                 if (data.error) {
-                    area.innerHTML = `<div style="color:var(--accent);font-size:12px;margin-bottom:8px">Error: ${esc(data.error)}</div>
-                        <button class="panel-btn" onclick="generateSchemaForModal()" id="modalGenBtn">Retry</button>`;
+                    area.innerHTML = `<div style="color:var(--accent);font-size:12px;margin-bottom:8px">错误：${esc(data.error)}</div>
+                        <button class="panel-btn" onclick="generateSchemaForModal()" id="modalGenBtn">重试</button>`;
                     return;
                 }
                 const schemaJson = JSON.stringify(data.profile, null, 2);
                 area.innerHTML = `
-                    <div class="profile-label" style="margin-top:8px">Schema JSON (editable)</div>
+                    <div class="profile-label" style="margin-top:8px">Schema JSON（可编辑）</div>
                     <div class="schema-editor">
                         <textarea id="modalSchemaEditor">${esc(schemaJson)}</textarea>
                     </div>
-                    <button class="panel-btn" onclick="generateSchemaForModal()" style="margin-top:8px">Regenerate</button>
+                    <button class="panel-btn" onclick="generateSchemaForModal()" style="margin-top:8px">重新生成</button>
                 `;
             } catch (e) {
-                area.innerHTML = `<div style="color:var(--accent);font-size:12px;margin-bottom:8px">Error: ${esc(e.message)}</div>
-                    <button class="panel-btn" onclick="generateSchemaForModal()" id="modalGenBtn">Retry</button>`;
+                area.innerHTML = `<div style="color:var(--accent);font-size:12px;margin-bottom:8px">错误：${esc(e.message)}</div>
+                    <button class="panel-btn" onclick="generateSchemaForModal()" id="modalGenBtn">重试</button>`;
             }
         }
 
@@ -1294,7 +1294,7 @@
                         metadataProfile = JSON.parse(raw);
                         withMetadata = true;
                     } catch (e) {
-                        alert('Invalid JSON in schema editor: ' + e.message);
+                        alert('Schema 编辑器中的 JSON 无效：' + e.message);
                         return;
                     }
                 }
@@ -1304,16 +1304,16 @@
             const withEmbeddings = embedEl ? embedEl.checked : false;
 
             isRunning = true;
-            updateStatus('Indexing', 'active');
+            updateStatus('索引中', 'active');
             progressBar.classList.add('active');
 
             // Show progress view in modal
             indexingModalContent.innerHTML = `
-                <div class="modal-title">Indexing in Progress</div>
+                <div class="modal-title">正在建立索引</div>
                 <div style="text-align:center;padding:40px 0;">
                     <span class="panel-spinner" style="width:24px;height:24px;border-width:3px;"></span>
                     <div style="margin-top:16px;font-size:13px;color:var(--ink-light);">
-                        Parsing documents and building search index...
+                        正在解析文档并构建搜索索引...
                     </div>
                 </div>
             `;
@@ -1332,19 +1332,19 @@
                 });
                 const payload = await response.json();
                 if (!response.ok || payload.error) {
-                    throw new Error(payload.error || `Indexing failed (${response.status})`);
+                    throw new Error(payload.error || `索引失败（${response.status}）`);
                 }
                 // Refresh status
                 await checkIndexStatus(currentFolder);
                 showIndexingSummary(payload);
-                updateStatus('Indexed', '');
+                updateStatus('已索引', '');
             } catch (e) {
                 indexingModalContent.innerHTML = `
-                    <div class="modal-title">Indexing Failed</div>
+                    <div class="modal-title">索引失败</div>
                     <div style="color:var(--accent);margin-bottom:20px;font-size:13px;">${esc(e.message)}</div>
-                    <button class="modal-btn" onclick="closeIndexingModal()">Close</button>
+                    <button class="modal-btn" onclick="closeIndexingModal()">关闭</button>
                 `;
-                updateStatus('Error', 'error');
+                updateStatus('错误', 'error');
             }
             isRunning = false;
             queryBtn.disabled = false;
@@ -1353,29 +1353,29 @@
 
         function showIndexingSummary(result) {
             indexingModalContent.innerHTML = `
-                <div class="modal-title">Indexing Complete</div>
+                <div class="modal-title">索引完成</div>
                 <div class="indexing-summary">
                     <dl>
-                        <dt>Documents indexed</dt>
+                        <dt>已索引文档</dt>
                         <dd>${result.indexed_files || 0}</dd>
-                        <dt>Active documents</dt>
+                        <dt>有效文档</dt>
                         <dd>${result.active_documents || 0}</dd>
-                        <dt>Chunks written</dt>
+                        <dt>写入片段数</dt>
                         <dd>${result.chunks_written || 0}</dd>
-                        <dt>Skipped files</dt>
+                        <dt>跳过文件</dt>
                         <dd>${result.skipped_files || 0}</dd>
-                        <dt>Deleted files</dt>
+                        <dt>删除文件</dt>
                         <dd>${result.deleted_files || 0}</dd>
                         <dt>Schema</dt>
-                        <dd>${esc(result.schema_used || 'none')}</dd>
-                        <dt>Metadata mode</dt>
+                        <dd>${esc(result.schema_used || '无')}</dd>
+                        <dt>元数据模式</dt>
                         <dd>${esc(result.metadata_mode || 'heuristic')}</dd>
-                        <dt>Embeddings written</dt>
+                        <dt>写入嵌入数</dt>
                         <dd>${result.embeddings_written || 0}</dd>
                     </dl>
                 </div>
                 <div class="modal-actions">
-                    <button class="modal-btn" onclick="closeIndexingModal()">Done</button>
+                    <button class="modal-btn" onclick="closeIndexingModal()">完成</button>
                 </div>
             `;
         }
@@ -1392,8 +1392,8 @@
             stepCount = 0;
             queryBtn.disabled = true;
 
-            stepsList.innerHTML = '<div class="empty-state"><div class="prompt">Processing...</div><div class="hint">Starting exploration</div></div>';
-            resultContent.innerHTML = '<div class="loading-text">Processing...</div>';
+            stepsList.innerHTML = '<div class="empty-state"><div class="prompt">处理中...</div><div class="hint">开始探索</div></div>';
+            resultContent.innerHTML = '<div class="loading-text">处理中...</div>';
             statsBar.style.display = 'none';
             progressBar.classList.add('active');
             stepCountEl.textContent = '—';
@@ -1401,14 +1401,14 @@
             const enableSemantic = document.getElementById('cbSemantic').checked;
             const enableMetadata = document.getElementById('cbMetadata').checked;
             const useIndex = (enableSemantic || enableMetadata) && indexStatus && indexStatus.indexed;
-            updateStatus('Connecting', 'active');
+            updateStatus('连接中', 'active');
 
             const wsProtocol = window.location.protocol === 'https:' ? 'wss' : 'ws';
             const wsUrl = `${wsProtocol}://${window.location.host}/ws/explore`;
             ws = new WebSocket(wsUrl);
 
             ws.onopen = () => {
-                updateStatus('Executing', 'active');
+                updateStatus('执行中', 'active');
                 ws.send(JSON.stringify({
                     task: query,
                     folder: currentFolder,
@@ -1420,7 +1420,7 @@
 
             ws.onmessage = (e) => handleMessage(JSON.parse(e.data));
             ws.onerror = () => {
-                showError('Connection failed. Is the server running?');
+                showError('连接失败，请确认服务是否已启动。');
                 finish();
             };
             ws.onclose = () => finish();
@@ -1454,7 +1454,7 @@
             }
 
             stepCount = data.step;
-            stepCountEl.textContent = `${stepCount} ${stepCount === 1 ? 'step' : 'steps'}`;
+            stepCountEl.textContent = `${stepCount} 步`;
 
             const style = toolStyles[data.tool_name] || 'preview';
             const target = data.tool_input.directory || data.tool_input.file_path || '';
@@ -1480,13 +1480,13 @@
             }
 
             stepCount = data.step;
-            stepCountEl.textContent = `${stepCount} ${stepCount === 1 ? 'step' : 'steps'}`;
+            stepCountEl.textContent = `${stepCount} 步`;
 
             const html = `
                 <div class="step navigate">
                     <div class="step-header">
                         <span class="step-id">#${data.step}</span>
-                        <span class="step-tool">navigate</span>
+                        <span class="step-tool">进入目录</span>
                     </div>
                     <div class="step-target">${esc(data.directory)}</div>
                     <div class="step-reason">${esc(data.reason)}</div>
@@ -1501,7 +1501,7 @@
             document.getElementById('modalQuestion').textContent = data.question;
             document.getElementById('modalInput').value = '';
             humanModal.classList.add('active');
-            updateStatus('Awaiting input', 'active');
+            updateStatus('等待输入', 'active');
         }
 
         // Submit human response
@@ -1510,7 +1510,7 @@
             if (!response) return;
             humanModal.classList.remove('active');
             ws.send(JSON.stringify({ type: 'human_response', response }));
-            updateStatus('Executing', 'active');
+            updateStatus('执行中', 'active');
         }
 
         // Show result
@@ -1520,7 +1520,8 @@
                 return;
             }
 
-            let text = data.final_result || 'No result';
+            let text = data.final_result || '无结果';
+            text = text.replace(/\[来源:[^\]]+\]/g, m => `<span class="citation">${esc(m)}</span>`);
             text = text.replace(/\[Source:[^\]]+\]/g, m => `<span class="citation">${esc(m)}</span>`);
 
             resultContent.innerHTML = `<div class="result-text">${text}</div>`;
@@ -1536,13 +1537,13 @@
                 document.getElementById('statCost').textContent = '$' + s.estimated_cost.toFixed(4);
             }
 
-            updateStatus('Complete', '');
+            updateStatus('完成', '');
         }
 
         // Show error
         function showError(msg) {
-            resultContent.innerHTML = `<div class="empty-state"><div class="prompt">Error</div><div class="hint">${esc(msg)}</div></div>`;
-            updateStatus('Error', 'error');
+            resultContent.innerHTML = `<div class="empty-state"><div class="prompt">错误</div><div class="hint">${esc(msg)}</div></div>`;
+            updateStatus('错误', 'error');
         }
 
         // Finish
@@ -1586,7 +1587,7 @@
         }
 
         async function loadFolders(path) {
-            folderList.innerHTML = '<div class="loading-text">Loading...</div>';
+            folderList.innerHTML = '<div class="loading-text">加载中...</div>';
             try {
                 const res = await fetch(`/api/folders?path=${encodeURIComponent(path)}`);
                 const data = await res.json();
@@ -1602,8 +1603,8 @@
 
                 if (data.folders.length === 0) {
                     folderList.innerHTML = `
-                        <div class="folder-empty">No subfolders</div>
-                        <div class="folder-info" style="text-align:center">${data.files_count} file(s) in this folder</div>
+                        <div class="folder-empty">无子文件夹</div>
+                        <div class="folder-info" style="text-align:center">${data.files_count} 个文件</div>
                     `;
                 } else {
                     folderList.innerHTML = data.folders.map(name => `
@@ -1612,10 +1613,10 @@
                             <span class="folder-name">${esc(name)}</span>
                         </div>
                     `).join('');
-                    folderList.innerHTML += `<div class="folder-info">${data.files_count} file(s) in this folder</div>`;
+                    folderList.innerHTML += `<div class="folder-info">${data.files_count} 个文件</div>`;
                 }
             } catch (e) {
-                folderList.innerHTML = `<div class="folder-empty">Error: ${esc(e.message)}</div>`;
+                folderList.innerHTML = `<div class="folder-empty">错误：${esc(e.message)}</div>`;
             }
         }
 

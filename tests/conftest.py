@@ -1,12 +1,19 @@
-"""
-Pytest fixtures and mocks for FsExplorer tests.
+"""Pytest fixtures and mocks for FsExplorer tests.
 
 Provides mock implementations of the LLM client for unit testing
 without making actual API calls.
 """
 
+import pytest
+
 from fs_explorer.llm.base import ChatMessage, LLMUsage
 from fs_explorer.models import StopAction, Action
+
+
+@pytest.fixture(autouse=True)
+def english_locale(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Keep unit tests stable with English prompts and messages."""
+    monkeypatch.setenv("FS_EXPLORER_LOCALE", "en")
 
 
 class MockLLMClient:

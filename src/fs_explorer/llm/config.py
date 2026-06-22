@@ -6,6 +6,8 @@ import os
 from dataclasses import dataclass
 from typing import Literal
 
+from ..locale import use_chinese
+
 LLMProviderName = Literal["google", "siliconflow", "openai"]
 
 _DEFAULT_MODELS: dict[LLMProviderName, str] = {
@@ -43,6 +45,11 @@ def _resolve_provider() -> LLMProviderName:
     provider = aliases.get(raw)
     if provider is None:
         supported = ", ".join(sorted(set(aliases.values())))
+        if use_chinese():
+            raise ValueError(
+                f"不支持的 FS_EXPLORER_LLM_PROVIDER={raw!r}。"
+                f"可选值：{supported}"
+            )
         raise ValueError(
             f"Unsupported FS_EXPLORER_LLM_PROVIDER={raw!r}. "
             f"Supported values: {supported}"
@@ -64,7 +71,12 @@ def _resolve_api_key(provider: LLMProviderName, explicit_key: str | None) -> str
         if value:
             return value
 
-    expected = " or ".join(env_keys[provider])
+    expected = " 或 ".join(env_keys[provider]) if use_chinese() else " or ".join(env_keys[provider])
+    if use_chinese():
+        raise ValueError(
+            f"未找到提供商 {provider!r} 的 API Key。"
+            f"请设置 {expected}，或在创建 FsExplorerAgent 时传入 api_key。"
+        )
     raise ValueError(
         f"No API key found for provider {provider!r}. "
         f"Set {expected}, or pass api_key to FsExplorerAgent."

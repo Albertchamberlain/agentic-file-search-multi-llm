@@ -41,7 +41,9 @@ def test_trace_records_steps_and_documents() -> None:
 
     referenced = trace.sorted_documents()
     assert len(referenced) == 1
-    assert referenced[0].endswith("docs/contract.pdf")
+    assert os.path.normpath(referenced[0]).endswith(
+        os.path.normpath("docs/contract.pdf")
+    )
 
 
 def test_trace_records_resolved_document_paths() -> None:
@@ -54,8 +56,9 @@ def test_trace_records_resolved_document_paths() -> None:
         resolved_document_path="/tmp/project/docs/indexed.pdf",
     )
 
-    assert "document=/tmp/project/docs/indexed.pdf" in trace.step_path[0]
-    assert trace.sorted_documents() == ["/tmp/project/docs/indexed.pdf"]
+    expected = os.path.abspath("/tmp/project/docs/indexed.pdf")
+    assert f"document={expected}" in trace.step_path[0]
+    assert trace.sorted_documents() == [expected]
 
 
 def test_extract_cited_sources_ordered_unique() -> None:

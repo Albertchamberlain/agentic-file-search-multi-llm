@@ -24,10 +24,11 @@ class TestDescribeDirContent:
     def test_valid_directory(self) -> None:
         """Test describing a valid directory with files and subfolders."""
         description = describe_dir_content("tests/testfiles")
-        assert "Content of tests/testfiles" in description
-        assert "tests/testfiles/file1.txt" in description
-        assert "tests/testfiles/file2.md" in description
-        assert "tests/testfiles/last" in description
+        normalized = description.replace("\\", "/")
+        assert "Content of tests/testfiles" in normalized
+        assert "tests/testfiles/file1.txt" in normalized
+        assert "tests/testfiles/file2.md" in normalized
+        assert "tests/testfiles/last" in normalized
 
     def test_nonexistent_directory(self) -> None:
         """Test describing a directory that doesn't exist."""
@@ -37,8 +38,9 @@ class TestDescribeDirContent:
     def test_directory_without_subfolders(self) -> None:
         """Test describing a directory that has no subdirectories."""
         description = describe_dir_content("tests/testfiles/last")
-        assert "Content of tests/testfiles/last" in description
-        assert "tests/testfiles/last/lastfile.txt" in description
+        normalized = description.replace("\\", "/")
+        assert "Content of tests/testfiles/last" in normalized
+        assert "tests/testfiles/last/lastfile.txt" in normalized
         assert "This folder does not have any sub-folders" in description
 
 
