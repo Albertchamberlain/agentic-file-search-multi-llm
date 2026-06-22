@@ -13,6 +13,8 @@ from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.responses import HTMLResponse, JSONResponse
 from pydantic import BaseModel
 
+from .api_messages import api_msg
+
 from .agent import clear_index_context, set_index_context, set_search_flags
 from .embeddings import EmbeddingProvider
 from .exploration_trace import ExplorationTrace, extract_cited_sources
@@ -32,7 +34,12 @@ from .workflow import (
     workflow,
 )
 
-app = FastAPI(title="FsExplorer", description="AI-powered filesystem exploration")
+from .locale import use_chinese
+
+app = FastAPI(
+    title="FsExplorer",
+    description="AI 驱动的文件系统文档探索" if use_chinese() else "AI-powered filesystem exploration",
+)
 
 _corpus_locks: dict[str, asyncio.Lock] = {}
 
@@ -90,7 +97,7 @@ async def get_ui():
         return HTMLResponse(
             content=html_path.read_text(encoding="utf-8"), status_code=200
         )
-    return HTMLResponse(content="<h1>UI not found</h1>", status_code=404)
+    return HTMLResponse(content=f"<h1>{api_msg('ui_not_found')}</h1>", status_code=404)
 
 
 @app.get("/api/folders")
@@ -102,9 +109,9 @@ async def list_folders(path: str = "."):
     try:
         base_path = Path(path).resolve()
         if not base_path.exists():
-            return JSONResponse({"error": "Path not found"}, status_code=404)
+            return JSONResponse({"error": api_msg("path_not_found")}, status_code=404)
         if not base_path.is_dir():
-            return JSONResponse({"error": "Not a directory"}, status_code=400)
+            return JSONResponse({"error": api_msg("not_a_directory")}, status_code=400)
 
         # Get folders (non-hidden)
         folders = sorted(
@@ -125,7 +132,7 @@ async def list_folders(path: str = "."):
             "files_count": len([f for f in base_path.iterdir() if f.is_file()]),
         }
     except PermissionError:
-        return JSONResponse({"error": "Permission denied"}, status_code=403)
+        return JSONResponse({"error": api_msg("permission_denied")}, status_code=403)
     except Exception as e:
         return JSONResponse({"error": str(e)}, status_code=500)
 
@@ -195,7 +202,7 @@ async def generate_auto_profile(request: AutoProfileRequest):
         folder_path = Path(request.folder).resolve()
         if not folder_path.exists() or not folder_path.is_dir():
             return JSONResponse(
-                {"error": f"Invalid folder: {request.folder}"}, status_code=400
+                {"error": api_msg("invalid_folder", path=request.folder)}, status_code=400
             )
 
         profile = await asyncio.to_thread(auto_discover_profile, str(folder_path))
@@ -210,9 +217,9 @@ async def build_index(request: IndexRequest):
     try:
         folder_path = Path(request.folder).resolve()
         if not folder_path.exists():
-            return JSONResponse({"error": "Path not found"}, status_code=404)
+            return JSONResponse({"error": api_msg("path_not_found")}, status_code=404)
         if not folder_path.is_dir():
-            return JSONResponse({"error": "Not a directory"}, status_code=400)
+            return JSONResponse({"error": api_msg("not_a_directory")}, status_code=400)
 
         lock = _get_corpus_lock(str(folder_path))
         async with lock:
@@ -255,7 +262,7 @@ async def build_index(request: IndexRequest):
     except ValueError as exc:
         return JSONResponse({"error": str(exc)}, status_code=400)
     except PermissionError:
-        return JSONResponse({"error": "Permission denied"}, status_code=403)
+        return JSONResponse({"error": api_msg("permission_denied")}, status_code=403)
     except Exception as exc:
         return JSONResponse({"error": str(exc)}, status_code=500)
 
@@ -267,7 +274,7 @@ async def search_index(request: SearchRequest):
         folder_path = Path(request.corpus_folder).resolve()
         if not folder_path.exists() or not folder_path.is_dir():
             return JSONResponse(
-                {"error": f"Invalid folder: {request.corpus_folder}"}, status_code=400
+                {"error": api_msg("invalid_folder", path=request.corpus_folder)}, status_code=400
             )
 
         resolved_db_path = resolve_db_path(request.db_path)
@@ -276,7 +283,7 @@ async def search_index(request: SearchRequest):
         if corpus_id is None:
             storage.close()
             return JSONResponse(
-                {"error": "No index found for this folder."}, status_code=404
+                {"error": api_msg("no_index")}, status_code=404
             )
 
         embedding_provider: EmbeddingProvider | None = None
@@ -342,7 +349,7 @@ async def websocket_explore(websocket: WebSocket):
 
         if not task:
             await websocket.send_json(
-                {"type": "error", "data": {"message": "No task provided"}}
+                {"type": "error", "data": {"message": api_msg("no_task")}}
             )
             return
 
@@ -350,7 +357,7 @@ async def websocket_explore(websocket: WebSocket):
         folder_path = Path(folder).resolve()
         if not folder_path.exists() or not folder_path.is_dir():
             await websocket.send_json(
-                {"type": "error", "data": {"message": f"Invalid folder: {folder}"}}
+                {"type": "error", "data": {"message": api_msg("invalid_folder", path=folder)}}
             )
             return
 
@@ -366,10 +373,7 @@ async def websocket_explore(websocket: WebSocket):
                     {
                         "type": "error",
                         "data": {
-                            "message": (
-                                "No index found for the selected folder. "
-                                "Run `explore index <folder>` first."
-                            )
+                            "message": api_msg("no_index_ws"),
                         },
                     }
                 )

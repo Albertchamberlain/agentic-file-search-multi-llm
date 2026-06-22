@@ -14,7 +14,8 @@ from dotenv import load_dotenv
 
 from .llm import ChatMessage, LLMClient, create_llm_client, load_llm_config
 from .llm.action_parser import parse_action_json
-from .models import Action, ActionType, ToolCallAction, Tools
+from .locale import use_chinese
+from .system_prompt_zh import RETRIEVAL_HINTS_ZH, SYSTEM_PROMPT_ZH
 from .fs import (
     read_file,
     grep_file_content,
@@ -31,6 +32,7 @@ from .search import (
     supported_filter_syntax,
 )
 from .storage import DuckDBStorage
+from .models import Action, ActionType, ToolCallAction, Tools
 
 # Load .env file from project root
 _env_path = Path(__file__).parent.parent.parent / ".env"
@@ -116,13 +118,40 @@ class TokenUsage:
         cost_block = ""
         if costs is not None:
             input_cost, output_cost, total_cost = costs
-            cost_block = (
-                f"───────────────────────────────────────────────────────────────\n"
-                f"  Est. Cost ({self.provider_name} / {self.model_name or 'default'}):\n"
-                f"    Input:  ${input_cost:.4f}\n"
-                f"    Output: ${output_cost:.4f}\n"
-                f"    Total:  ${total_cost:.4f}\n"
-            )
+            if use_chinese():
+                cost_block = (
+                    f"───────────────────────────────────────────────────────────────\n"
+                    f"  预估费用 ({self.provider_name} / {self.model_name or '默认'}):\n"
+                    f"    输入:  ${input_cost:.4f}\n"
+                    f"    输出:  ${output_cost:.4f}\n"
+                    f"    合计:  ${total_cost:.4f}\n"
+                )
+            else:
+                cost_block = (
+                    f"───────────────────────────────────────────────────────────────\n"
+                    f"  Est. Cost ({self.provider_name} / {self.model_name or 'default'}):\n"
+                    f"    Input:  ${input_cost:.4f}\n"
+                    f"    Output: ${output_cost:.4f}\n"
+                    f"    Total:  ${total_cost:.4f}\n"
+                )
+
+        if use_chinese():
+            return f"""
+═══════════════════════════════════════════════════════════════
+                        Token 使用统计
+═══════════════════════════════════════════════════════════════
+  提供商:              {self.provider_name}
+  模型:                {self.model_name or "无"}
+  API 调用次数:        {self.api_calls}
+  输入 Token:          {self.prompt_tokens:,}
+  输出 Token:          {self.completion_tokens:,}
+  Token 合计:          {self.total_tokens:,}
+───────────────────────────────────────────────────────────────
+  扫描文档数:          {self.documents_scanned}
+  解析文档数:          {self.documents_parsed}
+  工具输出字符数:      {self.tool_result_chars:,}
+{cost_block}═══════════════════════════════════════════════════════════════
+"""
 
         return f"""
 ═══════════════════════════════════════════════════════════════
@@ -530,29 +559,34 @@ User asks: "What is the purchase price?"
 ```
 """
 
+def _base_system_prompt() -> str:
+    return SYSTEM_PROMPT_ZH if use_chinese() else SYSTEM_PROMPT
+
+
 def _build_system_prompt(enable_semantic: bool, enable_metadata: bool) -> str:
     """Build a system prompt with retrieval-path guidance appended."""
+    base = _base_system_prompt()
     if enable_semantic and enable_metadata:
-        hint = (
+        hint = RETRIEVAL_HINTS_ZH["both"] if use_chinese() else (
             "\n\n## Retrieval: Semantic + Metadata\n"
             "An index is available. Start with `semantic_search` using optional "
             "`filters` for best results, then use filesystem tools for deep dives."
         )
     elif enable_semantic:
-        hint = (
+        hint = RETRIEVAL_HINTS_ZH["semantic"] if use_chinese() else (
             "\n\n## Retrieval: Semantic Only\n"
             "An index is available. Use `semantic_search` WITHOUT the `filters` "
             "parameter for similarity search, then use filesystem tools for details."
         )
     elif enable_metadata:
-        hint = (
+        hint = RETRIEVAL_HINTS_ZH["metadata"] if use_chinese() else (
             "\n\n## Retrieval: Metadata Only\n"
             "An index is available. Use `semantic_search` with the `filters=` "
             "parameter for metadata filtering, then use filesystem tools for details."
         )
     else:
-        return SYSTEM_PROMPT
-    return SYSTEM_PROMPT + hint
+        return base
+    return base + hint
 
 
 # =============================================================================
@@ -635,7 +669,8 @@ class FsExplorerAgent:
                 ),
             )
         except Exception as exc:
-            print(f"LLM request failed ({self._llm.provider_name}): {exc}")
+            err = "LLM 请求失败" if use_chinese() else "LLM request failed"
+            print(f"{err} ({self._llm.provider_name}): {exc}")
             return None
 
         self.token_usage.add_api_call(
@@ -652,7 +687,8 @@ class FsExplorerAgent:
         try:
             action, action_type = parse_action_json(response_text)
         except ValueError as exc:
-            print(f"Failed to parse LLM response: {exc}")
+            err = "无法解析 LLM 响应" if use_chinese() else "Failed to parse LLM response"
+            print(f"{err}: {exc}")
             return None
 
         if action_type == "toolcall":
@@ -674,10 +710,13 @@ class FsExplorerAgent:
         try:
             result = TOOLS[tool_name](**tool_input)
         except Exception as e:
-            result = (
-                f"An error occurred while calling tool {tool_name} "
-                f"with {tool_input}: {e}"
-            )
+            if use_chinese():
+                result = f"调用工具 {tool_name} 时出错（参数 {tool_input}）：{e}"
+            else:
+                result = (
+                    f"An error occurred while calling tool {tool_name} "
+                    f"with {tool_input}: {e}"
+                )
 
         # Track tool result sizes
         self.token_usage.add_tool_result(result, tool_name)
@@ -685,7 +724,11 @@ class FsExplorerAgent:
         self._chat_history.append(
             ChatMessage(
                 role="user",
-                content=f"Tool result for {tool_name}:\n\n{result}",
+                content=(
+                    f"工具 {tool_name} 的返回结果：\n\n{result}"
+                    if use_chinese()
+                    else f"Tool result for {tool_name}:\n\n{result}"
+                ),
             )
         )
 

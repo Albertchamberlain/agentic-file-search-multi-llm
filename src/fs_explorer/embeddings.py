@@ -12,6 +12,8 @@ from typing import Any
 
 from google.genai import Client as GenAIClient
 
+from .locale import use_chinese
+
 
 _DEFAULT_MODEL = "gemini-embedding-001"
 _DEFAULT_DIM = 768
@@ -41,6 +43,11 @@ class EmbeddingProvider:
         else:
             resolved_key = api_key or os.getenv("GOOGLE_API_KEY")
             if resolved_key is None:
+                if use_chinese():
+                    raise ValueError(
+                        "未找到 GOOGLE_API_KEY。"
+                        "请传入 api_key 或设置环境变量。"
+                    )
                 raise ValueError(
                     "GOOGLE_API_KEY not found. "
                     "Provide api_key or set the environment variable."

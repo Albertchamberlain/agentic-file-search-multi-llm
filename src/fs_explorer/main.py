@@ -19,6 +19,7 @@ from rich.console import Console
 from rich.table import Table
 from rich.text import Text
 
+from .cli_messages import cli_label
 from .embeddings import EmbeddingProvider
 from .index_config import resolve_db_path
 from .indexing import IndexingPipeline, SchemaDiscovery
@@ -37,7 +38,7 @@ from .workflow import (
 from .exploration_trace import ExplorationTrace, extract_cited_sources
 
 app = Typer()
-schema_app = Typer(help="Manage metadata schemas for indexed corpora.")
+schema_app = Typer(help="管理已索引语料库的元数据 Schema。")
 app.add_typer(schema_app, name="schema")
 
 
@@ -56,15 +57,15 @@ TOOL_ICONS = {
 
 # Phase detection based on tool usage
 PHASE_DESCRIPTIONS = {
-    "scan_folder": ("Phase 1", "Parallel Document Scan", "cyan"),
-    "preview_file": ("Phase 1/2", "Quick Preview", "cyan"),
-    "parse_file": ("Phase 2", "Deep Dive", "green"),
-    "read": ("Reading", "Text File", "blue"),
-    "grep": ("Searching", "Pattern Match", "yellow"),
-    "glob": ("Finding", "File Search", "yellow"),
-    "semantic_search": ("Indexed", "Semantic Retrieval", "magenta"),
-    "get_document": ("Indexed", "Document Fetch", "green"),
-    "list_indexed_documents": ("Indexed", "Corpus Listing", "blue"),
+    "scan_folder": ("阶段 1", "并行文档扫描", "cyan"),
+    "preview_file": ("阶段 1/2", "快速预览", "cyan"),
+    "parse_file": ("阶段 2", "深度阅读", "green"),
+    "read": ("读取", "文本文件", "blue"),
+    "grep": ("搜索", "模式匹配", "yellow"),
+    "glob": ("查找", "文件搜索", "yellow"),
+    "semantic_search": ("索引", "语义检索", "magenta"),
+    "get_document": ("索引", "文档获取", "green"),
+    "list_indexed_documents": ("索引", "语料列表", "blue"),
 }
 
 
@@ -73,15 +74,15 @@ def _load_metadata_profile(path_value: str | None) -> dict[str, Any] | None:
         return None
     resolved = Path(path_value).expanduser().resolve()
     if not resolved.exists() or not resolved.is_file():
-        raise BadParameter(f"Metadata profile file not found: {resolved}")
+        raise BadParameter(f"未找到元数据配置文件：{resolved}")
     try:
         payload = json.loads(resolved.read_text())
     except json.JSONDecodeError as exc:
         raise BadParameter(
-            f"Metadata profile file is not valid JSON: {resolved}"
+            f"元数据配置文件不是有效 JSON：{resolved}"
         ) from exc
     if not isinstance(payload, dict):
-        raise BadParameter("Metadata profile JSON must be an object.")
+        raise BadParameter("元数据配置 JSON 必须是对象。")
     return payload
 
 
@@ -89,7 +90,7 @@ def format_tool_panel(event: ToolCallEvent, step_number: int) -> Panel:
     """Create a richly formatted panel for a tool call event."""
     tool_name = event.tool_name
     icon = TOOL_ICONS.get(tool_name, "🔧")
-    phase_info = PHASE_DESCRIPTIONS.get(tool_name, ("Action", "Tool Call", "yellow"))
+    phase_info = PHASE_DESCRIPTIONS.get(tool_name, ("操作", "工具调用", "yellow"))
     phase_label, phase_desc, color = phase_info
 
     # Build the content
@@ -98,24 +99,24 @@ def format_tool_panel(event: ToolCallEvent, step_number: int) -> Panel:
     # Tool and target info
     if "directory" in event.tool_input:
         target = event.tool_input["directory"]
-        lines.append(f"**Target Directory:** `{target}`")
+        lines.append(f"**目标目录：** `{target}`")
     elif "file_path" in event.tool_input:
         target = event.tool_input["file_path"]
-        lines.append(f"**Target File:** `{target}`")
+        lines.append(f"**目标文件：** `{target}`")
 
     # Additional parameters
     other_params = {
         k: v for k, v in event.tool_input.items() if k not in ("directory", "file_path")
     }
     if other_params:
-        lines.append(f"**Parameters:** `{json.dumps(other_params)}`")
+        lines.append(f"**参数：** `{json.dumps(other_params)}`")
 
     lines.append("")
     lines.append("---")
     lines.append("")
 
     # Reasoning (this is the key part for visibility)
-    lines.append("**Agent's Reasoning:**")
+    lines.append("**智能体推理：**")
     lines.append("")
     lines.append(event.reason)
 
@@ -135,17 +136,17 @@ def format_tool_panel(event: ToolCallEvent, step_number: int) -> Panel:
 
 def format_navigation_panel(event: GoDeeperEvent, step_number: int) -> Panel:
     """Create a panel for directory navigation events."""
-    content = f"""**Navigating to:** `{event.directory}`
+    content = f"""**进入目录：** `{event.directory}`
 
 ---
 
-**Agent's Reasoning:**
+**智能体推理：**
 
 {event.reason}
 """
     return Panel(
         Markdown(content),
-        title=f"📁 Step {step_number}: Navigate to Directory",
+        title=f"📁 Step {step_number}: 进入子目录",
         title_align="left",
         border_style="bold magenta",
         padding=(1, 2),
@@ -159,16 +160,16 @@ def print_workflow_header(console: Console, task: str, folder: str) -> None:
     header.add_column(style="bold cyan", justify="right")
     header.add_column()
 
-    header.add_row("🤖 FsExplorer Agent", "")
-    header.add_row("📋 Task:", task)
-    header.add_row("📁 Folder:", folder)
-    header.add_row("🕐 Started:", datetime.now().strftime("%Y-%m-%d %H:%M:%S"))
+    header.add_row("🤖 FsExplorer 智能体", "")
+    header.add_row("📋 任务：", task)
+    header.add_row("📁 文件夹：", folder)
+    header.add_row("🕐 开始时间：", datetime.now().strftime("%Y-%m-%d %H:%M:%S"))
 
     console.print(
         Panel(
             header,
             border_style="bold blue",
-            title="Starting Exploration",
+            title="开始探索",
             title_align="left",
         )
     )
@@ -190,27 +191,27 @@ def print_workflow_summary(
     summary.add_column(style="bold", justify="right")
     summary.add_column()
 
-    summary.add_row("Total Steps:", str(step_count))
-    summary.add_row("API Calls:", str(usage.api_calls))
-    summary.add_row("Documents Scanned:", str(usage.documents_scanned))
-    summary.add_row("Documents Parsed:", str(usage.documents_parsed))
+    summary.add_row("总步骤：", str(step_count))
+    summary.add_row("API 调用：", str(usage.api_calls))
+    summary.add_row("扫描文档：", str(usage.documents_scanned))
+    summary.add_row("解析文档：", str(usage.documents_parsed))
     summary.add_row("", "")
-    summary.add_row("Prompt Tokens:", f"{usage.prompt_tokens:,}")
-    summary.add_row("Completion Tokens:", f"{usage.completion_tokens:,}")
-    summary.add_row("Total Tokens:", f"{usage.total_tokens:,}")
+    summary.add_row("输入 Token：", f"{usage.prompt_tokens:,}")
+    summary.add_row("输出 Token：", f"{usage.completion_tokens:,}")
+    summary.add_row("Token 合计：", f"{usage.total_tokens:,}")
     summary.add_row("", "")
 
     # Cost calculation
     input_cost, output_cost, total_cost = usage._calculate_cost()
-    summary.add_row("Est. Input Cost:", f"${input_cost:.4f}")
-    summary.add_row("Est. Output Cost:", f"${output_cost:.4f}")
-    summary.add_row("Est. Total Cost:", f"${total_cost:.4f}")
+    summary.add_row("预估输入费用：", f"${input_cost:.4f}")
+    summary.add_row("预估输出费用：", f"${output_cost:.4f}")
+    summary.add_row("预估总费用：", f"${total_cost:.4f}")
 
     console.print()
     console.print(
         Panel(
             summary,
-            title="📊 Workflow Summary",
+            title="📊 执行摘要",
             title_align="left",
             border_style="bold blue",
         )
@@ -222,7 +223,7 @@ def print_workflow_summary(
         console.print(
             Panel(
                 Markdown(path_markdown),
-                title="🧭 Exploration Path",
+                title="🧭 探索路径",
                 title_align="left",
                 border_style="bold cyan",
             )
@@ -235,7 +236,7 @@ def print_workflow_summary(
         console.print(
             Panel(
                 Markdown(docs_markdown),
-                title="📚 Referenced Documents (Tool Calls)",
+                title="📚 已引用文档（工具调用）",
                 title_align="left",
                 border_style="bold green",
             )
@@ -247,7 +248,7 @@ def print_workflow_summary(
         console.print(
             Panel(
                 Markdown(sources_markdown),
-                title="🔖 Cited Sources (Final Answer)",
+                title="🔖 引用来源（最终答案）",
                 title_align="left",
                 border_style="bold yellow",
             )
@@ -272,8 +273,8 @@ async def run_workflow(
     if not os.path.exists(resolved_folder) or not os.path.isdir(resolved_folder):
         console.print(
             Panel(
-                Text(f"No such directory: {resolved_folder}", style="bold red"),
-                title="❌ Error",
+                Text(f"目录不存在：{resolved_folder}", style="bold red"),
+                title="❌ 错误",
                 title_align="left",
                 border_style="bold red",
             )
@@ -290,8 +291,8 @@ async def run_workflow(
             console.print(
                 Panel(
                     Text(
-                        "No index found for this folder. "
-                        "Run `explore index <folder>` first.",
+                        "此文件夹尚未建立索引。"
+                        "请先运行 `explore index <folder>`。",
                         style="bold red",
                     ),
                     title="❌ Missing Index",
@@ -322,7 +323,7 @@ async def run_workflow(
             )
         )
 
-        with console.status(status="[bold cyan]🔄 Analyzing task...") as status:
+        with console.status(status="[bold cyan]🔄 正在分析任务...") as status:
             async for event in handler.stream_events():
                 if isinstance(event, ToolCallEvent):
                     step_number += 1
@@ -391,7 +392,7 @@ async def run_workflow(
                     # Create a nice prompt panel
                     question_panel = Panel(
                         Markdown(
-                            f"**Question:** {event.question}\n\n**Why I'm asking:** {event.reason}"
+                            f"**问题：** {event.question}\n\n**询问原因：** {event.reason}"
                         ),
                         title="❓ Human Input Required",
                         title_align="left",
@@ -399,10 +400,10 @@ async def run_workflow(
                     )
                     console.print(question_panel)
 
-                    answer = console.input("[bold cyan]Your answer:[/] ")
+                    answer = console.input("[bold cyan]你的回答：[/] ")
                     while answer.strip() == "":
-                        console.print("[bold red]Please provide an answer.[/]")
-                        answer = console.input("[bold cyan]Your answer:[/] ")
+                        console.print("[bold red]请输入回答。[/]")
+                        answer = console.input("[bold cyan]你的回答：[/] ")
 
                     handler.ctx.send_event(HumanAnswerEvent(response=answer.strip()))
                     console.print()
@@ -420,7 +421,7 @@ async def run_workflow(
         if result.final_result:
             final_panel = Panel(
                 Markdown(result.final_result),
-                title="✅ Final Answer",
+                title="✅ 最终答案",
                 title_align="left",
                 border_style="bold green",
                 padding=(1, 2),
@@ -429,7 +430,7 @@ async def run_workflow(
         elif result.error:
             error_panel = Panel(
                 Text(result.error, style="bold red"),
-                title="❌ Error",
+                title="❌ 错误",
                 title_align="left",
                 border_style="bold red",
             )
@@ -451,7 +452,7 @@ def main(
         Option(
             "--task",
             "-t",
-            help="Task that the FsExplorer Agent has to perform while exploring the current directory.",
+            help="智能体在所选文件夹中执行的任务或提问。",
         ),
     ] = None,
     folder: Annotated[
@@ -459,23 +460,23 @@ def main(
         Option(
             "--folder",
             "-f",
-            help="Folder to explore. Defaults to the current directory.",
+            help="要探索的文件夹，默认为当前目录。",
         ),
     ] = ".",
     use_index: Annotated[
         bool,
         Option(
             "--use-index",
-            help="Use indexed retrieval tools for this run (requires prior indexing).",
+            help="本次运行启用索引检索（需先建立索引）。",
         ),
     ] = False,
     db_path: Annotated[
         str | None,
-        Option("--db-path", help="Path to DuckDB index file."),
+        Option("--db-path", help="DuckDB 索引文件路径。"),
     ] = None,
 ) -> None:
     """
-    Explore documents with an agent, build indexes, and manage schema metadata.
+    使用智能体探索文档，构建索引并管理元数据 Schema。
 
     Backward-compatible mode:
     - `explore --task "..." [--folder ...]`
@@ -484,7 +485,7 @@ def main(
         return
 
     if task is None or not task.strip():
-        raise BadParameter("`--task` is required unless you run a subcommand.")
+        raise BadParameter("未指子命令时必须提供 `--task`。")
 
     effective_use_index = use_index
     if (
@@ -510,30 +511,30 @@ def main(
 def index_command(
     folder: Annotated[
         str,
-        Argument(help="Folder to index recursively."),
+        Argument(help="要递归索引的文件夹。"),
     ] = ".",
     db_path: Annotated[
         str | None,
-        Option("--db-path", help="Path to DuckDB index file."),
+        Option("--db-path", help="DuckDB 索引文件路径。"),
     ] = None,
     discover_schema: Annotated[
         bool,
         Option(
             "--discover-schema",
-            help="Auto-discover metadata schema and set it active for this corpus.",
+            help="自动发现元数据 Schema 并设为当前语料库的激活 Schema。",
         ),
     ] = False,
     schema_name: Annotated[
         str | None,
-        Option("--schema-name", help="Use an existing stored schema by name."),
+        Option("--schema-name", help="按名称使用已保存的 Schema。"),
     ] = None,
     with_metadata: Annotated[
         bool,
         Option(
             "--with-metadata",
             help=(
-                "Enable langextract metadata extraction (requires API key). "
-                "Also enables schema discovery if not explicitly requested."
+                "启用 langextract 元数据提取（需要 API Key）。"
+                "若未显式指定 --discover-schema，也会自动启用 Schema 发现。"
             ),
         ),
     ] = False,
@@ -542,8 +543,8 @@ def index_command(
         Option(
             "--metadata-profile",
             help=(
-                "Path to JSON profile defining dynamic langextract metadata fields "
-                "and prompt. Implies --with-metadata."
+                "定义 langextract 动态元数据字段与提示词的 JSON 配置文件路径。"
+                "隐含 --with-metadata。"
             ),
         ),
     ] = None,
@@ -551,11 +552,11 @@ def index_command(
         bool,
         Option(
             "--with-embeddings",
-            help="Generate vector embeddings for indexed chunks (requires GOOGLE_API_KEY).",
+            help="为已索引片段生成向量嵌入（需要 GOOGLE_API_KEY）。",
         ),
     ] = False,
 ) -> None:
-    """Build or refresh an index for a folder."""
+    """为文件夹构建或刷新索引。"""
     console = Console()
     resolved_db_path = resolve_db_path(db_path)
     storage = DuckDBStorage(resolved_db_path)
@@ -576,7 +577,7 @@ def index_command(
 
     if effective_with_metadata and metadata_profile is None:
         console.print(
-            "[bold cyan]🔍 Analyzing corpus to generate metadata profile...[/]"
+            "[bold cyan]🔍 正在分析语料库以生成元数据配置...[/]"
         )
 
     try:
@@ -594,28 +595,28 @@ def index_command(
     summary = Table.grid(padding=(0, 2))
     summary.add_column(style="bold", justify="right")
     summary.add_column()
-    summary.add_row("DB Path:", resolved_db_path)
-    summary.add_row("Corpus ID:", result.corpus_id)
-    summary.add_row("Indexed Files:", str(result.indexed_files))
-    summary.add_row("Skipped Files:", str(result.skipped_files))
-    summary.add_row("Deleted Files:", str(result.deleted_files))
-    summary.add_row("Chunks Written:", str(result.chunks_written))
-    summary.add_row("Active Documents:", str(result.active_documents))
-    summary.add_row("Embeddings Written:", str(result.embeddings_written))
-    summary.add_row("Schema Used:", result.schema_used or "<none>")
+    summary.add_row(cli_label("db_path"), resolved_db_path)
+    summary.add_row(cli_label("corpus_id"), result.corpus_id)
+    summary.add_row(cli_label("indexed_files"), str(result.indexed_files))
+    summary.add_row(cli_label("skipped_files"), str(result.skipped_files))
+    summary.add_row(cli_label("deleted_files"), str(result.deleted_files))
+    summary.add_row(cli_label("chunks_written"), str(result.chunks_written))
+    summary.add_row(cli_label("active_documents"), str(result.active_documents))
+    summary.add_row(cli_label("embeddings_written"), str(result.embeddings_written))
+    summary.add_row(cli_label("schema_used"), result.schema_used or cli_label("none"))
     summary.add_row(
-        "Metadata Mode:",
+        cli_label("metadata_mode"),
         "langextract" if effective_with_metadata else "heuristic",
     )
     if metadata_profile_path:
         profile_label = str(Path(metadata_profile_path).expanduser().resolve())
     elif effective_with_metadata:
-        profile_label = "<auto-discovered>"
+        profile_label = cli_label("auto_discovered")
     else:
-        profile_label = "<none>"
-    summary.add_row("Metadata Profile:", profile_label)
+        profile_label = cli_label("none")
+    summary.add_row(cli_label("metadata_profile"), profile_label)
 
-    console.print(Panel(summary, title="📦 Index Complete", border_style="bold green"))
+    console.print(Panel(summary, title=cli_label("index_complete"), border_style="bold green"))
 
 
 @app.command("query")
@@ -625,7 +626,7 @@ def query_command(
         Option(
             "--task",
             "-t",
-            help="Question to answer using indexed retrieval tools.",
+            help="使用索引检索回答的问题。",
         ),
     ],
     folder: Annotated[
@@ -633,15 +634,15 @@ def query_command(
         Option(
             "--folder",
             "-f",
-            help="Folder whose index should be queried.",
+            help="要查询索引的文件夹。",
         ),
     ] = ".",
     db_path: Annotated[
         str | None,
-        Option("--db-path", help="Path to DuckDB index file."),
+        Option("--db-path", help="DuckDB 索引文件路径。"),
     ] = None,
 ) -> None:
-    """Run the agent with indexed retrieval enabled."""
+    """启用索引检索运行智能体。"""
     asyncio.run(run_workflow(task, folder, use_index=True, db_path=db_path))
 
 
@@ -649,28 +650,28 @@ def query_command(
 def schema_discover_command(
     folder: Annotated[
         str,
-        Argument(help="Folder to inspect for schema discovery."),
+        Argument(help="用于 Schema 发现的文件夹。"),
     ] = ".",
     db_path: Annotated[
         str | None,
-        Option("--db-path", help="Path to DuckDB index file."),
+        Option("--db-path", help="DuckDB 索引文件路径。"),
     ] = None,
     name: Annotated[
         str | None,
-        Option("--name", help="Override discovered schema name."),
+        Option("--name", help="覆盖自动发现的 Schema 名称。"),
     ] = None,
     activate: Annotated[
         bool,
         Option(
             "--activate/--no-activate",
-            help="Set schema as active for the corpus.",
+            help="是否设为该语料库的激活 Schema。",
         ),
     ] = True,
     with_metadata: Annotated[
         bool,
         Option(
             "--with-metadata",
-            help="Include langextract metadata fields in discovered schema.",
+            help="在发现的 Schema 中包含 langextract 元数据字段。",
         ),
     ] = False,
     metadata_profile_path: Annotated[
@@ -678,17 +679,17 @@ def schema_discover_command(
         Option(
             "--metadata-profile",
             help=(
-                "Path to JSON profile defining dynamic langextract metadata fields "
-                "and prompt. Implies --with-metadata."
+                "定义 langextract 动态元数据字段与提示词的 JSON 配置文件路径。"
+                "隐含 --with-metadata。"
             ),
         ),
     ] = None,
 ) -> None:
-    """Auto-discover and store a metadata schema for a folder."""
+    """自动发现并保存文件夹的元数据 Schema。"""
     console = Console()
     resolved_folder = str(os.path.abspath(folder))
     if not os.path.isdir(resolved_folder):
-        raise BadParameter(f"No such directory: {resolved_folder}")
+        raise BadParameter(f"目录不存在：{resolved_folder}")
 
     resolved_db_path = resolve_db_path(db_path)
     storage = DuckDBStorage(resolved_db_path)
@@ -698,7 +699,7 @@ def schema_discover_command(
 
     if effective_with_metadata and metadata_profile is None:
         console.print(
-            "[bold cyan]🔍 Analyzing corpus to generate metadata profile...[/]"
+            "[bold cyan]🔍 正在分析语料库以生成元数据配置...[/]"
         )
 
     discovery = SchemaDiscovery()
@@ -721,24 +722,24 @@ def schema_discover_command(
     output = Table.grid(padding=(0, 2))
     output.add_column(style="bold", justify="right")
     output.add_column()
-    output.add_row("DB Path:", resolved_db_path)
-    output.add_row("Corpus ID:", corpus_id)
-    output.add_row("Schema ID:", schema_id)
-    output.add_row("Schema Name:", schema_name)
-    output.add_row("Active:", str(activate))
-    output.add_row("Field Count:", str(len(discovered.get("fields", []))))
+    output.add_row(cli_label("db_path"), resolved_db_path)
+    output.add_row(cli_label("corpus_id"), corpus_id)
+    output.add_row(cli_label("schema_id"), schema_id)
+    output.add_row(cli_label("schema_name"), schema_name)
+    output.add_row(cli_label("active"), cli_label("yes") if activate else cli_label("no"))
+    output.add_row(cli_label("field_count"), str(len(discovered.get("fields", []))))
     output.add_row(
-        "Metadata Mode:", "langextract" if effective_with_metadata else "heuristic"
+        cli_label("metadata_mode"), "langextract" if effective_with_metadata else "heuristic"
     )
     if metadata_profile_path:
         profile_label = str(Path(metadata_profile_path).expanduser().resolve())
     elif effective_with_metadata:
-        profile_label = "<auto-discovered>"
+        profile_label = cli_label("auto_discovered")
     else:
-        profile_label = "<none>"
-    output.add_row("Metadata Profile:", profile_label)
+        profile_label = cli_label("none")
+    output.add_row(cli_label("metadata_profile"), profile_label)
 
-    console.print(Panel(output, title="🧩 Schema Saved", border_style="bold cyan"))
+    console.print(Panel(output, title=cli_label("schema_saved"), border_style="bold cyan"))
     console.print_json(json.dumps(discovered, indent=2))
 
 
@@ -746,14 +747,14 @@ def schema_discover_command(
 def schema_show_command(
     folder: Annotated[
         str,
-        Argument(help="Folder whose schemas should be listed."),
+        Argument(help="要列出 Schema 的文件夹。"),
     ] = ".",
     db_path: Annotated[
         str | None,
-        Option("--db-path", help="Path to DuckDB index file."),
+        Option("--db-path", help="DuckDB 索引文件路径。"),
     ] = None,
 ) -> None:
-    """Show saved schemas for a folder's corpus."""
+    """列出文件夹语料库中已保存的 Schema。"""
     console = Console()
     resolved_folder = str(os.path.abspath(folder))
     resolved_db_path = resolve_db_path(db_path)
@@ -763,8 +764,8 @@ def schema_show_command(
     if corpus_id is None:
         console.print(
             Panel(
-                f"No corpus found for folder: {resolved_folder}\nRun `explore index {resolved_folder}` first.",
-                title="⚠️ No Corpus",
+                f"未找到该文件夹的语料库：{resolved_folder}\n请先运行 `explore index {resolved_folder}`。",
+                title="⚠️ 无语料库",
                 border_style="bold yellow",
             )
         )
@@ -774,23 +775,23 @@ def schema_show_command(
     if not schemas:
         console.print(
             Panel(
-                f"No schemas saved for corpus: {corpus_id}",
-                title="⚠️ No Schemas",
+                f"语料库 {corpus_id} 下没有已保存的 Schema",
+                title="⚠️ 无 Schema",
                 border_style="bold yellow",
             )
         )
         raise Exit(code=1)
 
-    table = Table(title=f"Schemas for {resolved_folder}")
-    table.add_column("Name")
-    table.add_column("Active")
-    table.add_column("Created At")
-    table.add_column("Field Count")
+    table = Table(title=f"文件夹 Schema：{resolved_folder}")
+    table.add_column("名称")
+    table.add_column("激活")
+    table.add_column("创建时间")
+    table.add_column("字段数")
 
     for schema in schemas:
         table.add_row(
             schema.name,
-            "yes" if schema.is_active else "no",
+            "是" if schema.is_active else "否",
             schema.created_at,
             str(len(schema.schema_def.get("fields", []))),
         )
